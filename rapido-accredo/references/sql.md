@@ -11,7 +11,7 @@ Read [SQL gotchas](sql-gotchas.md) before your first query: it lists the mistake
 1. The guard reads the query token by token. Anything outside the rules below is refused before it reaches Accredo, with a code such as `sql_star_not_allowed` and a sentence saying how to fix it.
 2. The guard adds a row limit. You get at most 500 rows; if there were more, `meta.truncated` is true.
 3. At most 2 queries run at a time per company. The server waits for the query to finish, so a long query is allowed, but while 2 are running the next query from anyone in the company waits up to a minute for a free slot, then is refused with `sql_busy`; one person may have at most 2 queries waiting at once: keep queries narrow. Cancelling a query in your AI client stops it while it waits. If the same connection is open in two chats at once, a cancel in one can, rarely, stop a waiting query from the other. A query with no answer after 10 minutes, or one that fails because Accredo is unavailable or the connection drops, pauses SQL for that company for 5 minutes. The named tools keep working.
-4. Bank columns are removed from the result. Cost, margin and markup columns are removed too, unless Rapido has switched them on for your company.
+4. Bank columns are removed from the result. Cost, margin and markup columns are removed too, unless they are switched on for your company and for you.
 
 `meta.forwarded` in the result shows the exact SQL that was sent to Accredo.
 
@@ -52,7 +52,7 @@ Accredo's SQL is not SQL Server or MySQL. These rules come from testing against 
 - **Sales orders have no DocumentNo.** On `OEHEAD`, `DocumentID` is the order number and `OrderNo` is the customer's reference.
 - **Periods.** `PeriodID` is the year number times 100 plus the period: 305 is year 3, period 5.
 - **Names live on their own table.** A document or transaction row holds the code only. Join for the name: `CustomerName` on `ARCUST`, `CreditorName` on `APCRED`, `AccountName` on `GLACCT`, `StockGroupName` on `ICGROUP`. The named tools show these names on invoices, orders and transactions, but the SQL tables do not have them.
-- **Cost is on the document.** `INHEAD` and `INLINE` both have `ExclusiveCost` (and `ExclusiveCostBs`), the cost of what was sold. Costs on a credit are negative, like the amounts. Margin is `SUM(ExclusiveAmountBs) - SUM(ExclusiveCostBs)`, and margin percent is `(SUM(ExclusiveAmountBs) - SUM(ExclusiveCostBs)) * 100.0 / SUM(ExclusiveAmountBs)`; add `HAVING SUM(ExclusiveAmountBs) <> 0` when a group can have no sales. Do not rebuild cost from `ICPROD`. Cost columns are refused unless cost data is switched on for your company.
+- **Cost is on the document.** `INHEAD` and `INLINE` both have `ExclusiveCost` (and `ExclusiveCostBs`), the cost of what was sold. Costs on a credit are negative, like the amounts. Margin is `SUM(ExclusiveAmountBs) - SUM(ExclusiveCostBs)`, and margin percent is `(SUM(ExclusiveAmountBs) - SUM(ExclusiveCostBs)) * 100.0 / SUM(ExclusiveAmountBs)`; add `HAVING SUM(ExclusiveAmountBs) <> 0` when a group can have no sales. Do not rebuild cost from `ICPROD`. Cost columns are refused unless cost data is switched on for your company and for you.
 - **Group lines by product code.** On `INLINE`, `OELINE` and `POLINE`, group by `ProductCode` only and take the description from `ICPROD`: the line's own `Description` can differ from line to line, so grouping by it splits one product into several rows. Do not filter `LineType = 'P'` to find product lines: kit and manufactured lines have other letters (`C`, `M`) and carry sales. Filter `ProductCode <> ''`, or join `ICPROD`.
 - **Columns vary by company.** If a column is unknown, try a `FIRST 1` query with fewer columns.
 
@@ -90,7 +90,8 @@ These are refused even when all tables are open, unless Rapido has switched that
 - All `SY` system tables (users, passwords, sign-in tokens, sessions, audit log), the company user and role tables (`COUSER`, `COUSROLE`, `COBINDUS`), setting and bank-account change logs (`COCTLOG`, `COBNKCHG`), PO authorities (`POAUTHOR`), and the bank tables (`CBBANK`, `CBAUTO`, `CBAUDISS`, `CBSMITEM`, `CBSMDISS`, `CBSUM`, `CBSUMEXP`, `CBSTMT`, `CBSTMTLN`, `INBANKLN`, `OEBANKLN`).
 - Every change log and settings table: names ending `DTFLD`, `DELTA`, `CTRL` or `CTLOG` (`APDTFLD`, `ARDELTA`, `APCTRL`, `COCTRL`). Their rows hold old and new values of any field, bank numbers and costs included.
 - Bank columns, and password, secret, token, one-time-code and key columns, on every table.
-- Cost, margin and markup columns, cost values whose names do not say cost (`TransferredValue`, `TransferredToGL`, `Revaluation...`, `...WorkInProgress...`), and the cost tables `PPBREAK`, `ICBAL` and `ICCOST`, unless cost data is switched on for your company.
+
+Cost, margin and markup columns, cost values whose names do not say cost (`TransferredValue`, `TransferredToGL`, `Revaluation...`, `...WorkInProgress...`), and the cost tables `PPBREAK`, `ICBAL` and `ICCOST` are refused unless cost data is switched on for your company and for you. Switching the other protections off does not change that.
 
 Some protections never switch off: one read-only `SELECT` per call, the 500-row limit, at most 2 queries at a time per company, and the audit record of every query.
 

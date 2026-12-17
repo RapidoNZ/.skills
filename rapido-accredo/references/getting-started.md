@@ -9,7 +9,7 @@ The connector URL is `https://mcp.rapido.link/mcp`.
 - **Read-only by default.** Unless a write tool is switched on for you, no tool can change or delete anything in Accredo, and SQL is always limited to one `SELECT`. Write tools (for example `purchase_order_create` and `purchase_order_update`, and the tools that create or change products, prices, customers, sales orders, quotes and draft invoices) are each off unless Rapido switches them on for your company and for you; they always show a preview and write nothing until you confirm. `whoami` lists the ones you have. With either purchase order write tool on for you, `document_pdf` can also print a final purchase order copy when you ask for one (`final: true`), which marks that PO as Printed in Accredo.
 - **Invite-only.** Rapido approves every account by hand. Until your email address is approved, sign-in stops at a "not set up yet" page. If your company's Accredo connection is still being set up, you see only `whoami`, `docs` and `report_feedback`; `whoami` says what is missing.
 - **Your company only.** A connection is fixed to one company when you sign in. No tool takes a company name, so you cannot read another company's data.
-- **Some fields are never shown.** Bank account details are always withheld. Cost, margin and markup fields are withheld unless Rapido has switched them on for your company.
+- **Some fields are never shown.** Bank account details are always withheld. Cost, margin and markup fields are withheld unless they are switched on for your company and for you (an admin turns them on one person at a time).
 
 > Signed in through the connector, the `docs` tool adds a section here listing the tools switched on for you. You can also ask the assistant to call `whoami`.
 
