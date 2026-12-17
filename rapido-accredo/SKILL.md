@@ -27,5 +27,3 @@ The Rapido for Accredo connector (`https://mcp.rapido.link/mcp`) gives read-only
 - [references/glossary.md](references/glossary.md): Accredo and Rapido terms used in results.
 
 When signed in, the `docs` tool returns the same guides with the user's own access filled in.
-
-Help: support@rapido.co.nz

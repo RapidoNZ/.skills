@@ -12,5 +12,3 @@ Public agent skills for the [Rapido for Accredo](https://mcp.rapido.link) MCP co
 - **ChatGPT, Codex and other agents**: point the agent at this repo, or paste `rapido-accredo/SKILL.md` into its instructions and keep the `references/` files next to it.
 
 These files are generated from the connector's own docs and synced automatically; edit them in the server repo, not here.
-
-Help: support@rapido.co.nz
