@@ -5,7 +5,7 @@ description: Answer questions about a company's Accredo ERP data (customers, pro
 
 # Rapido for Accredo
 
-The Rapido for Accredo connector (`https://mcp.rapido.link/mcp`) gives read-only access to one company's Accredo data. Write tools (such as `purchase_order_create`, `purchase_order_update`, and product write tools) are off unless Rapido and your company admin switch them on for you; every write tool takes `rows: [...]`, previews first with `batchId` and `confirmToken`, and writes only on Call 2 after the user says yes.
+The Rapido for Accredo connector (`https://mcp.rapido.link/mcp`) gives read-only access to one company's Accredo data. Write tools (such as `purchase_order_create`, `purchase_order_update`, product write tools, `ap_invoice_create` / `ap_credit_create` for supplier bills and credit notes, which go into the AP ledger at once; a credit note can name one invoice to be allocated to; `ar_credit_create` for customer credit notes, which go into the AR ledger at once and can also name one of the customer's invoices; and `remittance_allocate`, which allocates a customer's bank receipt and credit notes to the invoices on their remittance after `remittance_match` has matched it) are off unless Rapido and your company admin switch them on for you; every write tool takes `rows: [...]`, previews first with `batchId` and `confirmToken`, and writes only on Call 2 after the user says yes.
 
 ## How to work
 
